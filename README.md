@@ -1,265 +1,187 @@
-# 🎮 Minecraft Server Auto-Installer
+# 🎮 On-Prem Minecraft Server
 
-Ein vollautomatisches Deployment-Script für Minecraft Server auf Debian 12/13 (funktioniert auch auf Ubuntu).
+Ein Befehl richtet einen fertigen Minecraft-Server auf **Debian** oder **Ubuntu** ein. Danach verwaltest du ihn mit `mcserver`: über ein Menü im Terminal oder über einzelne Befehle.
 
-![Bash](https://img.shields.io/badge/Bash-4.0+-green?logo=gnu-bash)
-![Debian](https://img.shields.io/badge/Debian-12%2F13-red?logo=debian)
+![Bash](https://img.shields.io/badge/Bash-5-green?logo=gnu-bash)
+![Debian](https://img.shields.io/badge/Debian-12%20%7C%2013-red?logo=debian)
+![Ubuntu](https://img.shields.io/badge/Ubuntu-22.04%20%7C%2024.04-orange?logo=ubuntu)
 ![License](https://img.shields.io/badge/License-MIT-blue)
-![Minecraft](https://img.shields.io/badge/Minecraft-1.21.x-brightgreen)
+
+## 🚀 Installation per Einzeiler
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Phydran6/On-Prem-Minecraft-Server-Debain/main/install.sh | sudo bash
+```
+
+Der Befehl startet einen Assistenten mit Dialogfenstern (whiptail). Du wählst einen **Schnellstart-Modus** oder **Benutzerdefiniert**, bestätigst die Minecraft-EULA, und der Server läuft.
+
+<details>
+<summary>Andere Varianten</summary>
+
+```bash
+# mit wget
+wget -qO- https://raw.githubusercontent.com/Phydran6/On-Prem-Minecraft-Server-Debain/main/install.sh | sudo bash
+
+# erst herunterladen, dann ansehen und ausführen
+curl -fsSLO https://raw.githubusercontent.com/Phydran6/On-Prem-Minecraft-Server-Debain/main/install.sh
+sudo bash install.sh
+
+# ganz ohne Rückfragen (z. B. für Automatisierung)
+curl -fsSL https://raw.githubusercontent.com/Phydran6/On-Prem-Minecraft-Server-Debain/main/install.sh \
+  | sudo bash -s -- --preset standard --yes --accept-eula
+```
+</details>
 
 ## ✨ Features
 
-- 🚀 **Vollautomatische Installation** – Ein Script, fertig
-- 🎯 **Dynamische Versionserkennung** – Fragt nach deiner Client-Version
-- 🔄 **Automatische Server-URLs** – Korrekte Download-Links für alle 1.21.x Versionen
-- 📊 **Interaktive Konfiguration** – RAM, Spieleranzahl, Gamemode, etc.
-- 🛡️ **Sichere Einrichtung** – Eigener Benutzer, Firewall-Konfiguration
-- ⚙️ **Systemd-Integration** – Automatischer Start beim Booten
-- 💾 **Automatische Backups** – Optional alle 6 Stunden
-- 📈 **Status-Übersicht** – Detaillierte Prüfung am Ende
+- **Einzeiler-Installation:** Ein Befehl auf einem frischen Debian- oder Ubuntu-System genügt.
+- **Assistent mit Dialogfenstern im Terminal:** Bedienung mit Pfeiltasten und Enter. Ohne whiptail fällt das Skript automatisch auf einen Textmodus zurück.
+- **Schnellstart mit drei Modi:** Klein, Standard und Groß. Du stellst nichts ein, die neueste Minecraft-Version wird automatisch gewählt.
+- **Benutzerdefiniert:** Du legst alle Werte selbst fest: RAM, Spieler, Spielmodus, Hardcore, Whitelist, Admin, Port, Seed, Backups und mehr.
+- **Versionsliste live von Mojang:** Alle Releases und Snapshots werden direkt online abgefragt und aufgelistet. Es gibt keine fest eingetragenen URLs mehr.
+- **Passendes Java automatisch:** Das Skript installiert die Java-Version, die die gewählte Minecraft-Version braucht (8, 17, 21, 25 …). Es nutzt OpenJDK aus der Distribution und sonst Eclipse Temurin.
+- **SHA1-Prüfung:** Jede heruntergeladene Server-JAR wird gegen die Prüfsumme von Mojang geprüft.
+- **systemd-Dienst:** Der Server startet beim Booten, fährt sauber herunter und ist gehärtet. Die Konsole läuft über systemd, `screen` wird nicht mehr gebraucht.
+- **Backups:** Ein systemd-Timer sichert die Welt konsistent (`save-off` / `save-all`) und löscht alte Backups automatisch. Wiederherstellen geht mit einem Befehl.
+- **Updates:** Du wechselst die Minecraft-Version über das Menü. Vorher wird automatisch ein Backup erstellt, und vor Downgrades kommt eine Warnung.
+- **Firewall:** UFW oder firewalld werden erkannt und der Port wird freigegeben.
 
 ## 📋 Voraussetzungen
 
-- Debian 12/13 oder Ubuntu 22.04+
-- Root/Sudo-Zugriff
-- Mindestens 2 GB RAM (4 GB empfohlen)
-- Mindestens 10 GB freier Speicherplatz
-- Internetverbindung
+| | |
+|---|---|
+| **System** | Debian 12 / 13 oder Ubuntu 22.04 / 24.04 (auch Derivate wie Raspberry Pi OS oder Mint) |
+| **Rechte** | root bzw. `sudo` |
+| **RAM** | mindestens 2 GB, empfohlen 4 GB+ |
+| **Speicher** | ca. 5 GB frei |
+| **Netz** | Internetzugang (Mojang, Paketquellen) |
 
-## 🚀 Schnellstart
+## ⚡ Schnellstart-Modi
+
+| Modus | RAM | Spieler | Sichtweite | Backups |
+|---|---|---|---|---|
+| **Klein** | 2 GB | 5 | 8 Chunks | alle 12 h, 5 Tage |
+| **Standard** | 4 GB | 10 | 10 Chunks | alle 6 h, 7 Tage |
+| **Groß** | 8 GB | 30 | 12 Chunks | alle 4 h, 10 Tage |
+| **Benutzerdefiniert** | frei | frei | frei | frei |
+
+Alle Modi nutzen Survival, Schwierigkeit Normal und Online-Mode. Das Skript empfiehlt den Modus, der zum RAM des Systems passt. Ist zu wenig RAM vorhanden, wird der Wert automatisch reduziert. In der Zusammenfassung kannst du vor der Installation noch die **Version ändern** oder **alle Einstellungen anpassen**.
+
+## 🎯 Minecraft-Version wählen
+
+Der Assistent fragt die Versionsliste live bei Mojang ab und zeigt sie an:
+
+```
+» Snapshots & Pre-Releases anzeigen
+» Version manuell eingeben
+26.4.1           Release   2026-12-17  ★ neueste
+26.4             Release   2026-12-08
+26.3             Release   2026-09-15
+…
+1.21.11          Release   2025-12-09
+…
+```
+
+Server und Client müssen **exakt dieselbe Version** haben. Welche Version dein Client hat, siehst du im Minecraft-Launcher.
+
+Die Liste bekommst du auch ohne Installation:
 
 ```bash
-# Repository klonen
-git clone https://github.com/DEIN-USERNAME/minecraft-server-installer.git
-cd minecraft-server-installer
-
-# Script ausführbar machen
-chmod +x minecraft-server-install.sh
-
-# Script starten (NICHT als root!)
-./minecraft-server-install.sh
+mcserver versions             # die neuesten 25 Releases
+mcserver versions --full      # alle Releases
+mcserver versions --snapshots # Snapshots
 ```
 
-## 📖 Verwendung
-
-### Installation
-
-Das Script führt dich interaktiv durch die Konfiguration:
-
-1. **RAM-Zuteilung** – Wie viel Arbeitsspeicher für den Server
-2. **Maximale Spieler** – Wie viele Spieler gleichzeitig
-3. **Server-Name (MOTD)** – Wird in der Serverliste angezeigt
-4. **Schwierigkeit** – Peaceful, Easy, Normal, Hard
-5. **Spielmodus** – Survival, Creative, Adventure
-6. **PvP** – Spieler vs Spieler aktivieren/deaktivieren
-7. **Online-Mode** – Original-Accounts oder Cracked Clients
-8. **Backups** – Automatische Sicherungen aktivieren
-9. **Minecraft-Version** – Passend zu deinem Client
-
-### Nach der Installation
+## 🛠️ Verwaltung mit `mcserver`
 
 ```bash
-# Server-Status prüfen
-sudo systemctl status minecraft.service
-
-# Server stoppen
-sudo systemctl stop minecraft.service
-
-# Server starten
-sudo systemctl start minecraft.service
-
-# Server neustarten
-sudo systemctl restart minecraft.service
-
-# Logs anzeigen
-sudo journalctl -u minecraft.service -f
-
-# Server-Konsole öffnen
-sudo -u minecraft screen -r minecraft
-# Konsole verlassen: Ctrl+A, dann D
+sudo mcserver                  # Verwaltungsmenü (Dialogfenster)
 ```
 
-### Manuelles Backup
+| Befehl | Funktion |
+|---|---|
+| `sudo mcserver status` | Status, Version, Spieler online, Backups |
+| `sudo mcserver start` / `stop` / `restart` | Server steuern |
+| `sudo mcserver console` | Live-Konsole, Befehle direkt eingeben (`exit` zum Verlassen) |
+| `sudo mcserver cmd "op Steve"` | einzelnen Konsolenbefehl senden |
+| `sudo mcserver logs` | Live-Log |
+| `sudo mcserver versions` | verfügbare Versionen (live von Mojang) |
+| `sudo mcserver update [VERSION]` | Version wechseln, mit Auswahlmenü und automatischem Backup |
+| `sudo mcserver backup` / `backups` | Backup erstellen / auflisten |
+| `sudo mcserver restore [DATEI]` | Backup wiederherstellen (die alte Welt wird nur umbenannt) |
+| `sudo mcserver ram 6` | Arbeitsspeicher ändern |
+| `sudo mcserver edit` | `server.properties` bearbeiten |
+| `sudo mcserver uninstall` | entfernen (wahlweise mit oder ohne Daten) |
+| `mcserver help` | alle Befehle und Optionen |
+
+Den Einzeiler kannst du auch auf einem System mit bestehender Installation erneut ausführen. Dann kannst du **Version wechseln**, **neu konfigurieren** (die Welt bleibt erhalten) oder das **Menü öffnen**. Der Befehl `mcserver` wird dabei auf den neuesten Stand gebracht.
+
+## 🤖 Automatische Installation (ohne Rückfragen)
 
 ```bash
-sudo -u minecraft /opt/minecraft/backup.sh
+curl -fsSL https://raw.githubusercontent.com/Phydran6/On-Prem-Minecraft-Server-Debain/main/install.sh | sudo bash -s -- \
+  --preset standard --version latest --admin DeinName --yes --accept-eula
 ```
 
-Backups werden gespeichert in: `/opt/minecraft/backups/`
+| Option | Bedeutung |
+|---|---|
+| `--preset klein\|standard\|gross` | Schnellstart-Modus |
+| `--version VER` | z. B. `1.21.4`, `latest`, `snapshot` |
+| `--ram GB`, `--players N`, `--port N` | Werte überschreiben |
+| `--motd TEXT`, `--gamemode`, `--difficulty` | Spieleinstellungen |
+| `--admin NAME` | Spieler bekommt OP-Rechte |
+| `--whitelist`, `--offline-mode`, `--no-backup` | Schalter |
+| `--dir PFAD` | Installationsverzeichnis (Standard `/opt/minecraft`) |
+| `--upgrade` | vorher `apt upgrade` |
+| `--yes --accept-eula` | ohne Rückfragen, EULA akzeptiert |
+| `--dry-run` | nur Assistent durchlaufen, nichts installieren |
+| `--text` | Textmodus statt Dialogfenster |
 
-## 🗂️ Verzeichnisstruktur
-
-Nach der Installation:
+## 🗂️ Dateien
 
 ```
+/usr/local/bin/mcserver          Verwaltungsbefehl (dieses Skript)
+/etc/mcserver.conf               Konfiguration (RAM, Version, Java, Backups)
+/etc/systemd/system/
+├── minecraft.service            Server-Dienst
+├── minecraft.socket             Konsole (/run/minecraft.stdin)
+├── minecraft-backup.service     Backup-Job
+└── minecraft-backup.timer       Backup-Zeitplan
 /opt/minecraft/
-├── server.jar          # Minecraft Server JAR
-├── server.properties   # Server-Konfiguration
-├── eula.txt           # EULA (automatisch akzeptiert)
-├── world/             # Weltdaten
-├── logs/              # Server-Logs
-├── backup.sh          # Backup-Script (optional)
-└── backups/           # Backup-Verzeichnis (optional)
+├── server.jar                   Minecraft-Server
+├── server.properties            Server-Einstellungen
+├── world/                       Welt
+└── backups/                     Backups (world-JJJJ-MM-TT_hh-mm-ss.tar.gz)
+/var/log/mcserver.log            Installations- und Backup-Log
 ```
 
-## ⚙️ Konfiguration
+## 🌐 Netzwerk
 
-### server.properties
+- **Lokal:** Im Client unter Multiplayer → Server hinzufügen die IP des Servers eintragen. Bei einem anderen Port als 25565 gibst du `IP:PORT` ein.
+- **Internet:** Im Router den Port **25565/TCP** an den Server weiterleiten. Für eine feste Adresse eignet sich ein DynDNS-Dienst wie DuckDNS.
+- Normale HTTP-Reverse-Proxies wie Nginx funktionieren mit dem Minecraft-Protokoll nicht. Verwende direkte Portweiterleitung.
 
-Die wichtigsten Einstellungen:
-
-| Einstellung | Beschreibung | Standard |
-|-------------|--------------|----------|
-| `server-port` | Server-Port | 25565 |
-| `max-players` | Max. Spieler | Interaktiv |
-| `difficulty` | Schwierigkeit | Interaktiv |
-| `gamemode` | Spielmodus | Interaktiv |
-| `pvp` | PvP aktiviert | Interaktiv |
-| `online-mode` | Account-Prüfung | Interaktiv |
-| `motd` | Server-Beschreibung | Interaktiv |
-
-Konfiguration bearbeiten:
+## 🔧 Fehlersuche
 
 ```bash
-sudo -u minecraft nano /opt/minecraft/server.properties
-sudo systemctl restart minecraft.service
+sudo mcserver status
+sudo mcserver logs
+sudo journalctl -u minecraft -n 100
+cat /var/log/mcserver.log
 ```
 
-### RAM anpassen
+- **„Outdated client/server“:** Die Versionen von Client und Server unterscheiden sich. Wechsle mit `sudo mcserver update` auf die Version deines Clients.
+- **Server stürzt wegen Speicher ab:** Gib dem Server mehr RAM, z. B. mit `sudo mcserver ram 6`.
+- **Verbindung schlägt fehl:** Prüfe Firewall und Portweiterleitung, z. B. mit `nc -zv SERVER-IP 25565`.
 
-Bearbeite die Systemd-Service-Datei:
+## 🔄 Upgrade von Version 1.x
 
-```bash
-sudo nano /etc/systemd/system/minecraft.service
-```
-
-Ändere die `-Xmx` und `-Xms` Werte:
-
-```ini
-ExecStart=/usr/bin/java -Xmx4G -Xms4G -jar server.jar nogui
-```
-
-Dann:
-
-```bash
-sudo systemctl daemon-reload
-sudo systemctl restart minecraft.service
-```
-
-## 🔥 Firewall
-
-Das Script konfiguriert automatisch UFW. Falls du eine andere Firewall verwendest:
-
-```bash
-# iptables
-sudo iptables -A INPUT -p tcp --dport 25565 -j ACCEPT
-sudo iptables -A INPUT -p udp --dport 25565 -j ACCEPT
-
-# firewalld
-sudo firewall-cmd --permanent --add-port=25565/tcp
-sudo firewall-cmd --permanent --add-port=25565/udp
-sudo firewall-cmd --reload
-```
-
-## 🌐 Netzwerk-Konfiguration
-
-### Lokales Netzwerk
-
-Verbinde dich über: `SERVER-IP:25565`
-
-### Internet-Zugang
-
-1. **Port-Forwarding** im Router einrichten (Port 25565 → Server-IP)
-2. **Dynamisches DNS** einrichten (z.B. DuckDNS, No-IP)
-3. Oder eigene Domain mit A-Record auf deine öffentliche IP
-
-### Reverse Proxy (nicht empfohlen)
-
-⚠️ Minecraft verwendet ein binäres Protokoll über TCP. Standard-Reverse-Proxies wie Nginx funktionieren **nicht** für den Spielverkehr. Verwende direkte Port-Weiterleitung.
-
-## 🔧 Troubleshooting
-
-### Server startet nicht
-
-```bash
-# Logs prüfen
-sudo journalctl -u minecraft.service -n 50
-
-# Java prüfen
-java -version
-
-# Berechtigungen prüfen
-ls -la /opt/minecraft/
-```
-
-### Version stimmt nicht überein
-
-Das Script fragt nach deiner Client-Version. Stelle sicher, dass Server und Client die **exakt gleiche** Version verwenden (z.B. beide 1.21.8).
-
-### Verbindung fehlgeschlagen
-
-```bash
-# Port prüfen
-sudo netstat -tlnp | grep 25565
-
-# Firewall prüfen
-sudo ufw status
-
-# Von außen testen
-nc -zv SERVER-IP 25565
-```
-
-### Out of Memory
-
-Erhöhe den RAM in der Service-Datei (siehe Konfiguration oben).
-
-## 🔄 Updates
-
-### Server-Version aktualisieren
-
-```bash
-# Server stoppen
-sudo systemctl stop minecraft.service
-
-# Backup erstellen
-sudo -u minecraft cp /opt/minecraft/server.jar /opt/minecraft/server.jar.backup
-
-# Neue Version herunterladen (URL von minecraft.net/download/server)
-sudo -u minecraft wget -O /opt/minecraft/server.jar "NEUE_SERVER_JAR_URL"
-
-# Server starten
-sudo systemctl start minecraft.service
-```
-
-## 📊 Unterstützte Versionen
-
-| Version | Status | URL verfügbar |
-|---------|--------|---------------|
-| 1.21 | ✅ | Ja |
-| 1.21.1 | ✅ | Ja |
-| 1.21.2 | ✅ | Ja |
-| 1.21.3 | ✅ | Ja |
-| 1.21.4 | ✅ | Ja |
-| 1.21.8 | ✅ | Ja |
-
-Neue Versionen können durch Eingabe der Client-Version automatisch erkannt werden.
+Das alte `minecraft-server-install.sh` (mit `screen` und cron) wird erkannt. Führe einfach den Einzeiler aus und wähle **Neu konfigurieren**. Die Welt bleibt erhalten, und der alte Dienst und der cron-Job werden ersetzt.
 
 ## 📝 Lizenz
 
-MIT License – siehe [LICENSE](LICENSE)
+MIT, siehe [LICENSE](LICENSE).
 
-## 🤝 Beitragen
+## ⚠️ Hinweis
 
-1. Fork das Repository
-2. Erstelle einen Feature-Branch (`git checkout -b feature/NeuesFeature`)
-3. Committe deine Änderungen (`git commit -m 'Add: Neues Feature'`)
-4. Push zum Branch (`git push origin feature/NeuesFeature`)
-5. Öffne einen Pull Request
-
-## ⚠️ Disclaimer
-
-Dieses Script ist nicht mit Mojang oder Microsoft verbunden. Minecraft ist eine eingetragene Marke von Mojang Studios.
-
----
-
-**Made with ❤️ for the Homelab Community**
+Dieses Projekt ist nicht mit Mojang oder Microsoft verbunden. Minecraft ist eine Marke von Mojang Studios. Für den Betrieb des Servers musst du der [Minecraft-EULA](https://aka.ms/MinecraftEULA) zustimmen.
