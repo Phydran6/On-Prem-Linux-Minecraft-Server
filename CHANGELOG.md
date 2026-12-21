@@ -5,6 +5,34 @@ Alle wichtigen Änderungen an diesem Projekt werden in dieser Datei dokumentiert
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/),
 und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.0.0] - 2026-12-21
+
+Komplett neu geschrieben. Das Projekt heißt jetzt **On-Prem Minecraft Server** und läuft auf Debian und Ubuntu.
+
+### Hinzugefügt
+- Installation per Einzeiler: `curl -fsSL …/install.sh | sudo bash`
+- Assistent mit Dialogfenstern im Terminal (whiptail), mit automatischem Textmodus als Fallback
+- Schnellstart mit drei Modi (Klein, Standard, Groß) und dem Modus „Benutzerdefiniert“ für eigene Werte
+- Versionsliste live von Mojang (Releases, Snapshots, manuelle Eingabe) statt fest eingetragener URLs
+- Automatische Installation der passenden Java-Version (OpenJDK aus der Distribution oder Eclipse Temurin)
+- SHA1-Prüfung der Server-JAR
+- Verwaltungsbefehl `mcserver` mit Menü sowie `status`, `console`, `cmd`, `logs`, `update`, `backup`, `restore`, `ram`, `edit` und `uninstall`
+- Updates und Versionswechsel mit automatischem Backup und Warnung bei Downgrades
+- Konsistente Backups über einen systemd-Timer (`save-off` / `save-all flush`) und Wiederherstellung
+- Neue Optionen: Hardcore, Whitelist, Admin/OP, Sichtweite, Simulationsdistanz, Port, Seed, Verzeichnis
+- Installation ohne Rückfragen über `--preset … --yes --accept-eula`, außerdem `--dry-run`
+- Unterstützung für UFW und firewalld
+- Übernahme bestehender Installationen der Version 1.x
+
+### Geändert
+- Die Konsole läuft über einen systemd-Socket (`/run/minecraft.stdin`) statt über `screen`
+- Backups laufen über einen systemd-Timer statt über cron
+- `apt upgrade` ist jetzt optional
+- Die EULA muss ausdrücklich akzeptiert werden
+
+### Entfernt
+- `minecraft-server-install.sh`, ersetzt durch `install.sh`
+
 ## [1.0.0] - 2024-09-28
 
 ### Hinzugefügt
@@ -27,7 +55,6 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Geplant
-- Unterstützung für Paper/Spigot Server
-- Plugin-Installation
-- Automatische Versions-Updates
+- Unterstützung für Paper/Fabric
+- Plugin-/Mod-Installation
 - Web-Interface für Verwaltung

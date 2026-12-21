@@ -43,9 +43,9 @@ Bitte verwende aussagekräftige Commit-Nachrichten:
 
 Beispiele:
 ```
-Add: Support für Minecraft 1.22
+Add: Support für Paper
 Fix: Backup-Script Berechtigung
-Update: Server-URL für Version 1.21.9
+Update: Java-Erkennung für Temurin 25
 Docs: README Installation erweitert
 ```
 
@@ -53,16 +53,14 @@ Docs: README Installation erweitert
 
 - Verwende 4 Spaces für Einrückungen in Bash
 - Kommentiere komplexe Logik
-- Teste deine Änderungen auf einem frischen Debian 12/13 System
+- `shellcheck install.sh` muss ohne Warnungen durchlaufen
+- Teste deine Änderungen auf einem frischen Debian- und Ubuntu-System
+- Zum Testen ohne Installation: `sudo bash install.sh --dry-run`
 
 ## Neue Minecraft-Versionen
 
-Wenn eine neue Minecraft-Version erscheint und du die Server-URL hinzufügen möchtest:
-
-1. Finde die offizielle Server JAR URL auf [minecraft.net/download/server](https://www.minecraft.net/download/server)
-2. Füge sie zum `SERVER_URLS` Array im Script hinzu
-3. Teste den Download
-4. Erstelle einen Pull Request
+Für neue Versionen musst du nichts tun. Das Skript fragt die Versionsliste direkt bei Mojang ab
+(`version_manifest_v2.json`) und ermittelt daraus den Download-Link, die Prüfsumme und die benötigte Java-Version.
 
 ## Fragen?
 
