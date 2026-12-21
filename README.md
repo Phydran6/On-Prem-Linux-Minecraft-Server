@@ -10,7 +10,7 @@ Ein Befehl richtet einen fertigen Minecraft-Server auf **Debian** oder **Ubuntu*
 ## 🚀 Installation per Einzeiler
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Phydran6/On-Prem-Minecraft-Server-Debain/main/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/Phydran6/On-Prem-Minecraft-Server/main/install.sh | sudo bash
 ```
 
 Der Befehl startet einen Assistenten mit Dialogfenstern (whiptail). Du wählst einen **Schnellstart-Modus** oder **Benutzerdefiniert**, bestätigst die Minecraft-EULA, und der Server läuft.
@@ -20,14 +20,14 @@ Der Befehl startet einen Assistenten mit Dialogfenstern (whiptail). Du wählst e
 
 ```bash
 # mit wget
-wget -qO- https://raw.githubusercontent.com/Phydran6/On-Prem-Minecraft-Server-Debain/main/install.sh | sudo bash
+wget -qO- https://raw.githubusercontent.com/Phydran6/On-Prem-Minecraft-Server/main/install.sh | sudo bash
 
 # erst herunterladen, dann ansehen und ausführen
-curl -fsSLO https://raw.githubusercontent.com/Phydran6/On-Prem-Minecraft-Server-Debain/main/install.sh
+curl -fsSLO https://raw.githubusercontent.com/Phydran6/On-Prem-Minecraft-Server/main/install.sh
 sudo bash install.sh
 
 # ganz ohne Rückfragen (z. B. für Automatisierung)
-curl -fsSL https://raw.githubusercontent.com/Phydran6/On-Prem-Minecraft-Server-Debain/main/install.sh \
+curl -fsSL https://raw.githubusercontent.com/Phydran6/On-Prem-Minecraft-Server/main/install.sh \
   | sudo bash -s -- --preset standard --yes --accept-eula
 ```
 </details>
@@ -119,7 +119,7 @@ Den Einzeiler kannst du auch auf einem System mit bestehender Installation erneu
 ## 🤖 Automatische Installation (ohne Rückfragen)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Phydran6/On-Prem-Minecraft-Server-Debain/main/install.sh | sudo bash -s -- \
+curl -fsSL https://raw.githubusercontent.com/Phydran6/On-Prem-Minecraft-Server/main/install.sh | sudo bash -s -- \
   --preset standard --version latest --admin DeinName --yes --accept-eula
 ```
 
