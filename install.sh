@@ -4,7 +4,7 @@
 #  On-Prem Minecraft Server – Installer & Verwaltung für Debian und Ubuntu
 #
 #  Installation (Einzeiler):
-#    curl -fsSL https://raw.githubusercontent.com/Phydran6/On-Prem-Minecraft-Server/main/install.sh | sudo bash
+#    curl -fsSL https://raw.githubusercontent.com/Phydran6/On-Prem-Linux-Minecraft-Server/main/install.sh | sudo bash
 #
 #  Nach der Installation steht der Befehl `mcserver` zur Verfügung:
 #    sudo mcserver            → Verwaltungsmenü
@@ -18,7 +18,7 @@ set -Eeuo pipefail
 # ------------------------------------------------------------------------------
 readonly APP_NAME="On-Prem Minecraft Server"
 readonly APP_VERSION="2.0.0"
-readonly REPO="Phydran6/On-Prem-Minecraft-Server"
+readonly REPO="Phydran6/On-Prem-Linux-Minecraft-Server"
 readonly SELF_URL="${MCSERVER_SELF_URL:-https://raw.githubusercontent.com/${REPO}/main/install.sh}"
 readonly MANIFEST_URL="${MCSERVER_MANIFEST_URL:-https://piston-meta.mojang.com/mc/game/version_manifest_v2.json}"
 readonly ADOPTIUM_URL="https://packages.adoptium.net/artifactory"
